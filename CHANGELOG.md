@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.1](https://github.com/d0whc3r/node-s3/compare/v1.6.0...v1.6.1) (2026-12-05)
+
+
+### Bug Fixes
+
+* **docker:** install libatomic1 so the SEA binary starts ([c1a0780](https://github.com/d0whc3r/node-s3/commit/c1a078032db23ef5d27f509d3df6bf4cf294c7a1))
+
 # [1.6.0](https://github.com/d0whc3r/node-s3/compare/v1.5.0...v1.6.0) (2026-11-26)
 
 
