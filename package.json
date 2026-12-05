@@ -1,15 +1,24 @@
 {
   "name": "@d0whc3r/node-s3",
   "version": "1.6.0",
+  "description": "CLI and Node.js library to back up, restore, encrypt, and prune files and databases on S3-compatible storage",
   "keywords": [
     "aws",
     "backup",
     "compress",
     "copy",
+    "database",
+    "encryption",
+    "mongodb",
+    "mysql",
     "node",
+    "postgresql",
     "s3",
+    "sqlite",
     "upload"
   ],
+  "homepage": "https://d0whc3r.github.io/node-s3/",
+  "bugs": "https://github.com/d0whc3r/node-s3/issues",
   "license": "MIT",
   "author": {
     "name": "d0whc3r",
@@ -44,7 +53,7 @@
   "scripts": {
     "clean": "node -e \"import('node:fs').then(fs => ['dist','bin','build','coverage','node-s3','node-s3.exe'].forEach(p => fs.rmSync(p, {recursive:true,force:true})))\"",
     "cli:dev": "node --env-file=.env cli/cli.ts",
-    "cli": "node cli/cli.ts",
+    "cli": "pnpm build:cli && node bin/cli.js",
     "typecheck": "tsc --noEmit",
     "build:clean": "node -e \"import('node:fs').then(fs => ['dist','bin'].forEach(p => fs.rmSync(p, {recursive:true,force:true})))\"",
     "build:lib": "vite build --config vite.config.mts",
