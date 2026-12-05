@@ -1,6 +1,6 @@
 {
   "name": "@d0whc3r/node-s3",
-  "version": "1.6.1",
+  "version": "1.6.2",
   "description": "CLI and Node.js library to back up, restore, encrypt, and prune files and databases on S3-compatible storage",
   "keywords": [
     "aws",

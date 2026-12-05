@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.2](https://github.com/d0whc3r/node-s3/compare/v1.6.1...v1.6.2) (2026-12-05)
+
+
+### Bug Fixes
+
+* **deps:** override vulnerable transitive dependencies ([7f7b965](https://github.com/d0whc3r/node-s3/commit/7f7b9654a23436a390f9f635fa05c9a314ead492))
+
 ## [1.6.1](https://github.com/d0whc3r/node-s3/compare/v1.6.0...v1.6.1) (2026-12-05)
 
 
