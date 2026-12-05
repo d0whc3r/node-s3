@@ -31,14 +31,10 @@ export interface SelfUpdateResult {
   dryRun?: boolean;
 }
 
-interface GitHubReleaseAsset {
-  name: string;
-  browser_download_url: string;
-}
+const SEMVER_PATTERN = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
 
 interface GitHubRelease {
   tag_name: string;
-  assets?: GitHubReleaseAsset[];
 }
 
 export function normalizeVersion(version: string): string {
@@ -133,7 +129,7 @@ async function replaceBinaryAtomically(
     await pipeline(bodyStream, writeStream);
 
     if (platform !== 'win32') {
-      await fsp.chmod(tmpPath, 0o755);
+      await fsp.chmod(tmpPath, 0o755); // NOSONAR: the downloaded binary must be executable, like the one it replaces
       await fsp.rename(tmpPath, targetPath);
       return;
     }
@@ -169,6 +165,9 @@ export async function selfUpdate(options: SelfUpdateOptions): Promise<SelfUpdate
 
   const release = await fetchLatestRelease(options.repo, userAgent, fetchImpl);
   const latestVersion = normalizeVersion(release.tag_name);
+  if (!SEMVER_PATTERN.test(latestVersion)) {
+    throw new Error(`Invalid release tag: ${release.tag_name}`);
+  }
 
   if (compareSemver(latestVersion, currentVersion) <= 0) {
     logger.info?.(`${options.tag} Already up to date (v${currentVersion}).`);
@@ -197,8 +196,8 @@ export async function selfUpdate(options: SelfUpdateOptions): Promise<SelfUpdate
   const rawExecPath = options.execPath ?? process.execPath;
   const targetPath = fs.existsSync(rawExecPath) ? fs.realpathSync(rawExecPath) : rawExecPath;
   const assetName = resolveReleaseAssetName(options.binName, platform, arch);
-  const matchedAsset = release.assets?.find((a) => a.name === assetName);
-  const downloadUrl = matchedAsset?.browser_download_url ?? `https://github.com/${options.repo}/releases/download/${release.tag_name}/${assetName}`;
+  // Build the URL from the validated version only, never from URLs in the API response.
+  const downloadUrl = `https://github.com/${options.repo}/releases/download/v${latestVersion}/${assetName}`;
 
   if (options.dryRun) {
     logger.info?.(`${options.tag} [dry-run] Would update ${targetPath} from v${currentVersion} to v${latestVersion} (${assetName}).`);

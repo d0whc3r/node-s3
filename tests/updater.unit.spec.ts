@@ -154,5 +154,26 @@ describe('CLI self-updater (unit)', () => {
     expect(result.latestVersion).toBe('2.1.0');
     expect(fs.readFileSync(binPath, 'utf8')).toBe('new-binary-payload');
     expect(fs.readdirSync(workDir)).toEqual(['node-s3']);
+    expect(fetchMock.mock.calls[1][0]).toBe('https://github.com/d0whc3r/node-s3/releases/download/v2.1.0/node-s3-macos-arm64');
+  });
+
+  it('rejects a release tag that is not a semantic version', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(createJsonResponse({ tag_name: 'v9.9.9/../../evil' }));
+
+    await expect(
+      selfUpdate({
+        repo: 'd0whc3r/node-s3',
+        binName: 'node-s3',
+        npmPackage: '@d0whc3r/node-s3',
+        currentVersion: '1.5.0',
+        tag: '[node-s3]',
+        platform: 'linux',
+        arch: 'x64',
+        isStandalone: true,
+        fetchImpl: fetchMock as unknown as typeof fetch,
+        logger: { info: vi.fn(), warn: vi.fn() }
+      })
+    ).rejects.toThrow('Invalid release tag');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 });
