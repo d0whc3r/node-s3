@@ -10,6 +10,10 @@ on:
     branches: [master]
   workflow_dispatch:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -184,6 +188,25 @@ jobs:
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          target: slim
+          load: true
+          tags: d0whc3r/s3:smoke
+          cache-from: type=gha
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          target: db
+          load: true
+          tags: d0whc3r/s3:smoke-db
+          cache-from: type=gha
+      - name: Smoke test Docker images before push
+        run: |
+          docker run --rm d0whc3r/s3:smoke --help
+          docker run --rm d0whc3r/s3:smoke-db --help
+          docker run --rm --entrypoint sh d0whc3r/s3:smoke-db -c "pg_dump --version && mariadb-dump --version && mongodump --version"
       - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
