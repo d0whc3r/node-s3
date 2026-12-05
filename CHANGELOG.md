@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.3](https://github.com/d0whc3r/node-s3/compare/v1.6.2...v1.6.3) (2026-12-05)
+
+
+### Bug Fixes
+
+* **updater:** build the download URL from the validated release version ([ad08852](https://github.com/d0whc3r/node-s3/commit/ad08852e3a9cb68035ce2f9b2390d64c78b5ac93))
+
 ## [1.6.2](https://github.com/d0whc3r/node-s3/compare/v1.6.1...v1.6.2) (2026-12-05)
 
 
