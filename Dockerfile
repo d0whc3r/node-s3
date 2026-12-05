@@ -14,7 +14,7 @@ RUN pnpm build
 FROM debian:trixie-slim AS base
 
 RUN apt-get update && \
-    apt-get install -y --no-install-recommends ca-certificates && \
+    apt-get install -y --no-install-recommends ca-certificates libatomic1 && \
     rm -rf /var/lib/apt/lists/* && \
     useradd --uid 10001 --create-home --shell /usr/sbin/nologin appuser
 
