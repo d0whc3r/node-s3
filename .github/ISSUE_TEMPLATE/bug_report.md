@@ -10,18 +10,21 @@ assignees: d0whc3r
 A clear and concise description of what the bug is.
 
 **To Reproduce**
-Steps to reproduce the behavior:
+The command you ran and its output (remove credentials):
 
-1. Go to '...'
-2. Click on '....'
-3. Scroll down to '....'
-4. See error
+```bash
+node-s3 ...
+```
+
+**Environment**
+
+- Output of `node-s3 --version`:
+- How you run it (Docker `slim` or `db` image, npm/npx, or standalone binary):
+- OS and architecture:
+- S3 provider (for example AWS S3, Cloudflare R2, Backblaze B2, or MinIO):
 
 **Expected behavior**
 A clear and concise description of what you expected to happen.
-
-**Screenshots**
-If applicable, add screenshots to help explain your problem.
 
 **Additional context**
 Add any other context about the problem here.

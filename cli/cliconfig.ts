@@ -140,7 +140,7 @@ export const optionDefinitions: OptionDefinition[] = [
     typeLabel: '{underline filename}',
     multiple: false,
     type: String,
-    description: 'Destination filename when using --stdin'
+    description: 'Destination filename for --stdin, or custom dump filename for --db'
   },
   {
     name: 'encrypt',

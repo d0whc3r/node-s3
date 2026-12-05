@@ -8,6 +8,8 @@ CLI and Node.js library to back up, restore, encrypt, and prune **files and data
 [![Node.js](https://img.shields.io/badge/Node.js-%3E%3D26-339933?style=flat-square&logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](./LICENSE)
 
+Website and full reference: [d0whc3r.github.io/node-s3](https://d0whc3r.github.io/node-s3/)
+
 ---
 
 ## Ways to Run
@@ -197,23 +199,23 @@ node-s3 --bucket my-bucket --db postgres -f postgres --encrypt && \
 
 Precedence: **CLI flags / constructor options > `AWS_*` variables > legacy variables > defaults**.
 
-| Variable                                                                                                     | Legacy Alias | Description                                               | Default           |
-| ------------------------------------------------------------------------------------------------------------ | ------------ | --------------------------------------------------------- | ----------------- |
-| `AWS_ENDPOINT_URL`                                                                                           | `ENDPOINT`   | Custom S3-compatible endpoint URL                         | AWS S3 default    |
-| `AWS_ACCESS_KEY_ID`                                                                                          | `ACCESS_KEY` | Access key ID                                             | —                 |
-| `AWS_SECRET_ACCESS_KEY`                                                                                      | `SECRET_KEY` | Secret access key                                         | —                 |
-| `AWS_SESSION_TOKEN`                                                                                          | —            | Temporary STS session token                               | —                 |
-| `AWS_REGION`                                                                                                 | —            | S3 region (`auto` for Cloudflare R2)                      | `us-east-1`       |
-| `BUCKET`                                                                                                     | —            | Default target bucket name                                | —                 |
-| `MAX_RETRIES`                                                                                                | —            | Retry attempts on transient S3 errors                     | `3`               |
-| `FORCE_PATH_STYLE`                                                                                           | —            | Path-style URLs (`true`/`false`)                          | `true`            |
-| `SSL_ENABLED`                                                                                                | —            | Enforce TLS (`true`/`false`)                              | `true`            |
-| `BACKUP_ENCRYPTION_KEY`                                                                                      | —            | Passphrase for `--encrypt` (AES-256-GCM)                  | —                 |
-| `DATABASE_URL`                                                                                               | —            | Connection URI (auto-detects Postgres/MySQL/Mongo/SQLite) | —                 |
-| `PGHOST`, `PGPORT`, `PGUSER`, `PGPASSWORD`, `PGDATABASE`, `PGSSLMODE`                                        | —            | PostgreSQL connection for `--db postgres`                 | `localhost:5432`  |
-| `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_USER`, `MYSQL_PASSWORD`, `MYSQL_DATABASE`                                 | —            | MySQL / MariaDB connection for `--db mysql` / `--mysql`   | `localhost:3306`  |
-| `MONGODB_URI`, `MONGO_HOST`, `MONGO_PORT`, `MONGO_USER`, `MONGO_PASSWORD`, `MONGO_DATABASE`, `MONGO_AUTH_DB` | —            | MongoDB connection for `--db mongodb`                     | `localhost:27017` |
-| `SQLITE_PATH`                                                                                                | —            | SQLite database file path for `--db sqlite`               | —                 |
+| Variable                                                                                                     | Legacy Alias         | Description                                               | Default           |
+| ------------------------------------------------------------------------------------------------------------ | -------------------- | --------------------------------------------------------- | ----------------- |
+| `AWS_ENDPOINT_URL`                                                                                           | `ENDPOINT`           | Custom S3-compatible endpoint URL                         | AWS S3 default    |
+| `AWS_ACCESS_KEY_ID`                                                                                          | `ACCESS_KEY`         | Access key ID                                             | —                 |
+| `AWS_SECRET_ACCESS_KEY`                                                                                      | `SECRET_KEY`         | Secret access key                                         | —                 |
+| `AWS_SESSION_TOKEN`                                                                                          | —                    | Temporary STS session token                               | —                 |
+| `AWS_REGION`                                                                                                 | `AWS_DEFAULT_REGION` | S3 region (`auto` for Cloudflare R2)                      | `us-east-1`       |
+| `BUCKET`                                                                                                     | —                    | Default target bucket name                                | —                 |
+| `MAX_RETRIES`                                                                                                | —                    | Retry attempts on transient S3 errors                     | `3`               |
+| `FORCE_PATH_STYLE`                                                                                           | —                    | Path-style URLs (`true`/`false`)                          | `true`            |
+| `SSL_ENABLED`                                                                                                | —                    | Enforce TLS (`true`/`false`)                              | `true`            |
+| `BACKUP_ENCRYPTION_KEY`                                                                                      | —                    | Passphrase for `--encrypt` (AES-256-GCM)                  | —                 |
+| `DATABASE_URL`                                                                                               | —                    | Connection URI (auto-detects Postgres/MySQL/Mongo/SQLite) | —                 |
+| `PGHOST`, `PGPORT`, `PGUSER`, `PGPASSWORD`, `PGDATABASE`, `PGSSLMODE`                                        | —                    | PostgreSQL connection for `--db postgres`                 | `localhost:5432`  |
+| `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_USER`, `MYSQL_PASSWORD`, `MYSQL_DATABASE`                                 | —                    | MySQL / MariaDB connection for `--db mysql` / `--mysql`   | `localhost:3306`  |
+| `MONGODB_URI`, `MONGO_HOST`, `MONGO_PORT`, `MONGO_USER`, `MONGO_PASSWORD`, `MONGO_DATABASE`, `MONGO_AUTH_DB` | —                    | MongoDB connection for `--db mongodb`                     | `localhost:27017` |
+| `SQLITE_PATH`                                                                                                | —                    | SQLite database file path for `--db sqlite`               | —                 |
 
 See [example.env](./example.env) for a ready-to-copy template.
 
@@ -272,9 +274,8 @@ See [example.env](./example.env) for a ready-to-copy template.
 
 ### Exit Codes
 
-- `0`: Success (or `--help` / `--version` / `--update`).
-- `1`: Runtime or S3 API error.
-- `2`: Invalid CLI arguments or missing required options.
+- `0`: Success (or `--help` / `--version` / `--update`). With no action flag, the CLI prints the usage guide and exits with `0`.
+- `1`: Any error, for example an unknown flag, a missing option, or an S3 API error.
 
 ---
 
