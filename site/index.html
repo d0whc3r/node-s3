@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>node-s3: back up files and databases to any S3 bucket</title>
+<meta name="description" content="CLI and Node.js library to back up, restore, encrypt, and prune files and databases (PostgreSQL, MySQL, MariaDB, MongoDB, SQLite) on S3-compatible storage.">
+<link rel="canonical" href="https://d0whc3r.github.io/node-s3/">
+<meta name="theme-color" content="#e8641f">
+<meta property="og:type" content="website">
+<meta property="og:title" content="node-s3: back up files and databases to any S3 bucket">
+<meta property="og:description" content="Zip, encrypt with AES-256-GCM, upload, restore, and prune backups on AWS S3, Cloudflare R2, Backblaze B2, MinIO, and other S3-compatible storage.">
+<meta property="og:url" content="https://d0whc3r.github.io/node-s3/">
+<meta property="og:site_name" content="node-s3">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='3' fill='%23e8641f'/%3E%3Cpath d='M7 8v16M12 8v16M17 8v16M22 8v16M27 8v16' stroke='%231c2129' stroke-width='2.5'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;700&family=Big+Shoulders+Stencil+Display:wght@800&family=JetBrains+Mono:wght@400&display=swap">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="hero">
+  <nav class="nav container" aria-label="Main">
+    <a class="wordmark" translate="no" href="./" aria-label="node-s3 home">node-s3</a>
+    <ul class="nav-links">
+      <li><a href="#install">Install</a></li>
+      <li><a href="#cargo">Databases</a></li>
+      <li><a href="#seal">Encryption</a></li>
+      <li><a href="#prune">Pruning</a></li>
+      <li><a href="#providers">Providers</a></li>
+      <li><a href="#flags">Flags</a></li>
+      <li><a href="#library">Library</a></li>
+      <li><a href="https://github.com/d0whc3r/node-s3">GitHub</a></li>
+    </ul>
+  </nav>
+
+  <div class="hero-body container">
+    <div class="hero-text">
+      <h1>Ship backups to any S3&nbsp;bucket</h1>
+      <p class="lede">Files and database dumps, zipped, sealed with AES-256-GCM, pruned by age.</p>
+      <div class="actions">
+        <a class="button" href="#install">Install node-s3</a>
+        <a class="button-quiet" href="#flags">Read every flag</a>
+      </div>
+    </div>
+
+    <figure class="manifest" aria-labelledby="manifest-title">
+      <figcaption id="manifest-title" class="manifest-head">
+        <span class="manifest-title">Manifest</span>
+        <span>Nightly PostgreSQL run</span>
+      </figcaption>
+      <dl class="manifest-rows">
+        <div>
+          <dt>Cargo</dt>
+          <dd><code>--db postgres</code><span>A <code>pg_dump</code> stream, no temp file</span></dd>
+        </div>
+        <div>
+          <dt>Seal</dt>
+          <dd><code>--encrypt</code><span>AES-256-GCM with <code>$BACKUP_ENCRYPTION_KEY</code></span></dd>
+        </div>
+        <div>
+          <dt>Destination</dt>
+          <dd><code>--bucket my-backups -f postgres</code><span>s3://my-backups/postgres/</span></dd>
+        </div>
+        <div>
+          <dt>Retention</dt>
+          <dd><code>-d postgres=14d --keep-last 5</code><span>Drop dumps older than 14 days, keep the 5 newest</span></dd>
+        </div>
+      </dl>
+      <div class="code">
+<pre translate="no"><code>node-s3 --bucket my-backups \
+  --db postgres -f postgres --encrypt &amp;&amp; \
+node-s3 --bucket my-backups \
+  -d postgres=14d --keep-last 5</code></pre>
+      </div>
+    </figure>
+  </div>
+</header>
+
+<main id="main">
+
+  <section class="section" id="install" aria-labelledby="install-title">
+    <div class="container">
+      <div class="section-head">
+        <h2 id="install-title">Four ways on board</h2>
+        <p>Pick the one that fits the host. Docker and the binary need no Node.js.</p>
+      </div>
+
+      <ol class="berths">
+        <li class="berth">
+          <div class="berth-label">
+            <h3>Docker</h3>
+            <p>The <code>latest</code> image is slim. The <code>db</code> image adds <code>pg_dump</code>, <code>mariadb-dump</code>, and <code>mongodump</code>.</p>
+          </div>
+          <div class="code">
+<pre translate="no"><code><span class="c"># Back up a local directory</span>
+docker run --rm \
+  -e AWS_ACCESS_KEY_ID -e AWS_SECRET_ACCESS_KEY -e AWS_REGION -e BUCKET \
+  -v "$PWD/data:/data:ro" \
+  d0whc3r/s3 -b /data -z backup.zip -f daily -c -r
+
+<span class="c"># Back up PostgreSQL with the db image</span>
+docker run --rm \
+  -e AWS_ACCESS_KEY_ID -e AWS_SECRET_ACCESS_KEY -e AWS_REGION -e BUCKET \
+  -e DATABASE_URL="postgresql://user:pass@host:5432/mydb" \
+  d0whc3r/s3:db --db postgres -f postgres --encrypt</code></pre>
+          </div>
+        </li>
+        <li class="berth">
+          <div class="berth-label">
+            <h3>npx or npm</h3>
+            <p>Needs Node.js 26 or later.</p>
+          </div>
+          <div class="code">
+<pre translate="no"><code>npx @d0whc3r/node-s3 --help
+
+npm install -g @d0whc3r/node-s3
+node-s3 --help</code></pre>
+          </div>
+        </li>
+        <li class="berth">
+          <div class="berth-label">
+            <h3>Standalone binary</h3>
+            <p>The installer fetches the Linux x64 or macOS arm64 build. It writes to <code>/usr/local/bin</code> if it can, otherwise to <code>~/.local/bin</code>. On Windows x64, download <code>node-s3-win-x64.exe</code> from <a href="https://github.com/d0whc3r/node-s3/releases">GitHub Releases</a>.</p>
+          </div>
+          <div class="code">
+<pre translate="no"><code>curl -fsSL https://raw.githubusercontent.com/d0whc3r/node-s3/master/install.sh | sh
+
+<span class="c"># Pin a version or pick the directory</span>
+VERSION=v1.6.0 INSTALL_DIR="$HOME/.local/bin" \
+  curl -fsSL https://raw.githubusercontent.com/d0whc3r/node-s3/master/install.sh | sh</code></pre>
+          </div>
+        </li>
+        <li class="berth">
+          <div class="berth-label">
+            <h3>Self-update</h3>
+            <p>The binary replaces itself with the latest release. Under npm or npx, it prints the npm command instead.</p>
+          </div>
+          <div class="code">
+<pre translate="no"><code>node-s3 --update
+node-s3 --update --dry-run
+node-s3 --update --json</code></pre>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section band-steel" id="cargo" aria-labelledby="cargo-title">
+    <div class="container">
+      <div class="section-head">
+        <h2 id="cargo-title">Files, streams, and four databases</h2>
+        <p>Upload files, directories, and globs. Pipe any command through <code>--stdin</code>. Dump a database natively.</p>
+      </div>
+
+      <div class="cargo-grid">
+        <div class="table-wrap">
+          <table class="stack">
+            <caption class="visually-hidden">Supported database engines</caption>
+            <thead>
+              <tr><th scope="col">Engine</th><th scope="col">Flag and aliases</th><th scope="col">Dump method</th><th scope="col">Docker image</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">PostgreSQL</th><td><code>--db postgres</code> (<code>pg</code>, <code>postgresql</code>)</td><td><code>pg_dump</code>, format <code>plain</code>, <code>custom</code>, or <code>tar</code></td><td><code>d0whc3r/s3:db</code></td></tr>
+              <tr><th scope="row">MySQL, MariaDB</th><td><code>--db mysql</code> (<code>mariadb</code>, <code>-m</code>)</td><td><code>mysqldump</code> or <code>mariadb-dump</code>, with a JavaScript fallback</td><td><code>d0whc3r/s3:db</code>, or slim with the fallback</td></tr>
+              <tr><th scope="row">MongoDB</th><td><code>--db mongodb</code> (<code>mongo</code>)</td><td><code>mongodump --archive</code></td><td><code>d0whc3r/s3:db</code></td></tr>
+              <tr><th scope="row">SQLite</th><td><code>--db sqlite</code> (<code>sqlite3</code>)</td><td>Online backup with the built-in <code>node:sqlite</code></td><td>Both images</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="cargo-notes">
+          <p>Without <code>-z</code>, PostgreSQL, MySQL, and MongoDB dumps stream straight to S3. No temp file touches the disk.</p>
+          <p>Passwords never go on the command line. They travel in <code>PGPASSWORD</code>, <code>MYSQL_PWD</code>, or a temporary <code>0600</code> config file.</p>
+          <div class="code">
+<pre translate="no"><code>node-s3 --bucket my-bucket \
+  --db-url "postgresql://user:pass@db:5432/app" \
+  --db-format custom -f backups/pg --encrypt
+
+pg_dump mydb | node-s3 --bucket my-bucket \
+  --stdin --name mydb.sql -f db</code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="seal" aria-labelledby="seal-title">
+    <div class="container seal">
+      <div class="section-head">
+        <h2 id="seal-title">Sealed before it leaves</h2>
+        <p>Add <code>--encrypt</code> and set <code>BACKUP_ENCRYPTION_KEY</code>. Encryption runs on your machine, as a stream.</p>
+      </div>
+
+      <dl class="seal-facts">
+        <div><dt>Cipher</dt><dd>AES-256-GCM</dd></div>
+        <div><dt>Key</dt><dd>scrypt from your passphrase</dd></div>
+        <div><dt>Per file</dt><dd>Random 16-byte salt, 12-byte IV</dd></div>
+        <div><dt>Integrity</dt><dd>16-byte auth tag</dd></div>
+      </dl>
+
+      <div class="seal-steps">
+        <div>
+          <h3>Seal on upload</h3>
+          <div class="code">
+<pre translate="no"><code>BACKUP_ENCRYPTION_KEY="my-strong-passphrase" \
+  node-s3 --bucket my-bucket -b "src/*" \
+  --exclude "*.spec.ts" -z src.zip -f backups \
+  --encrypt -c -r</code></pre>
+          </div>
+        </div>
+        <div>
+          <h3>Restore with the same key</h3>
+          <div class="code">
+<pre translate="no"><code>BACKUP_ENCRYPTION_KEY="my-strong-passphrase" \
+  node-s3 --bucket my-bucket --download backups/src.zip \
+  -o ./restored.zip --encrypt</code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section band-well" id="prune" aria-labelledby="prune-title">
+    <div class="container prune">
+      <div class="section-head">
+        <h2 id="prune-title">Prune by age, keep the newest</h2>
+        <p>A rule is <code>folder=duration</code>, or a bare duration with <code>-f</code>. Preview it with <code>--dry-run</code> first.</p>
+      </div>
+
+      <div class="prune-grid">
+        <div class="code code-big">
+<pre translate="no"><code>node-s3 --bucket my-bucket \
+  -d daily=30d --keep-last 5 --dry-run</code></pre>
+        </div>
+
+        <table class="units">
+          <caption>Duration units. An unknown unit stops the run.</caption>
+          <thead><tr><th scope="col">Unit</th><th scope="col">Meaning</th><th scope="col">Example</th></tr></thead>
+          <tbody>
+            <tr><td><code>s</code></td><td>Seconds</td><td><code>30s</code></td></tr>
+            <tr><td><code>m</code></td><td>Minutes</td><td><code>15m</code></td></tr>
+            <tr><td><code>h</code></td><td>Hours</td><td><code>24h</code></td></tr>
+            <tr><td><code>d</code></td><td>Days</td><td><code>7d</code></td></tr>
+            <tr><td><code>w</code></td><td>Weeks</td><td><code>2w</code></td></tr>
+            <tr><td><code>M</code></td><td>Months</td><td><code>1M</code></td></tr>
+            <tr><td><code>y</code></td><td>Years</td><td><code>1y</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="providers" aria-labelledby="providers-title">
+    <div class="container">
+      <div class="section-head">
+        <h2 id="providers-title">Any port with an S3 dock</h2>
+        <p>AWS S3 needs only a region. For other providers, set <code>AWS_ENDPOINT_URL</code>.</p>
+      </div>
+
+      <div class="ports" data-tabs>
+        <div class="port-tabs" role="tablist" aria-label="Storage providers" hidden>
+          <button type="button" role="tab" id="tab-aws" aria-controls="port-aws" aria-selected="true">AWS S3</button>
+          <button type="button" role="tab" id="tab-r2" aria-controls="port-r2" aria-selected="false" tabindex="-1">Cloudflare R2</button>
+          <button type="button" role="tab" id="tab-b2" aria-controls="port-b2" aria-selected="false" tabindex="-1">Backblaze B2</button>
+          <button type="button" role="tab" id="tab-minio" aria-controls="port-minio" aria-selected="false" tabindex="-1">MinIO</button>
+        </div>
+
+        <div class="port" id="port-aws">
+          <h3 class="port-name">AWS S3</h3>
+          <div class="code">
+<pre translate="no"><code>export AWS_ACCESS_KEY_ID="AKIA..."
+export AWS_SECRET_ACCESS_KEY="..."
+export AWS_REGION="eu-central-1"
+
+node-s3 --bucket my-backups -b ./data -z backup.zip --storage-class STANDARD_IA --sse AES256</code></pre>
+          </div>
+        </div>
+        <div class="port" id="port-r2">
+          <h3 class="port-name">Cloudflare R2</h3>
+          <div class="code">
+<pre translate="no"><code>export AWS_ENDPOINT_URL="https://&lt;account-id&gt;.r2.cloudflarestorage.com"
+export AWS_ACCESS_KEY_ID="..."
+export AWS_SECRET_ACCESS_KEY="..."
+export AWS_REGION="auto"
+
+node-s3 --bucket my-r2-bucket -l</code></pre>
+          </div>
+        </div>
+        <div class="port" id="port-b2">
+          <h3 class="port-name">Backblaze B2</h3>
+          <div class="code">
+<pre translate="no"><code>export AWS_ENDPOINT_URL="https://s3.us-west-004.backblazeb2.com"
+export AWS_ACCESS_KEY_ID="..."
+export AWS_SECRET_ACCESS_KEY="..."
+export AWS_REGION="us-west-004"
+
+node-s3 --bucket my-b2-bucket -b ./archive.tar.gz -f daily</code></pre>
+          </div>
+        </div>
+        <div class="port" id="port-minio">
+          <h3 class="port-name">MinIO</h3>
+          <div class="code">
+<pre translate="no"><code>export ENDPOINT="http://localhost:9000"
+export ACCESS_KEY="minioadmin"
+export SECRET_KEY="minioadmin"
+export SSL_ENABLED="false"
+
+node-s3 --bucket local-backups -c -b "./files/*"</code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section band-ink" id="flags" aria-labelledby="flags-title">
+    <div class="container">
+      <div class="section-head">
+        <h2 id="flags-title">Every flag on the manifest</h2>
+        <p>Flags beat environment variables. <code>AWS_*</code> variables beat the legacy names. With no action flag, the CLI prints its help.</p>
+      </div>
+
+      <div class="table-wrap">
+        <table class="ref stack">
+          <caption class="visually-hidden">Command-line flags</caption>
+          <thead><tr><th scope="col">Flag</th><th scope="col">Short</th><th scope="col">What it does</th></tr></thead>
+          <tbody>
+            <tr class="group"><th scope="rowgroup" colspan="3">Connection</th></tr>
+            <tr><td><code>--endpoint &lt;url&gt;</code></td><td><code>-e</code></td><td>S3 endpoint URL. Default: <code>$AWS_ENDPOINT_URL</code> or <code>$ENDPOINT</code></td></tr>
+            <tr><td><code>--bucket &lt;name&gt;</code></td><td></td><td>Target bucket. Default: <code>$BUCKET</code></td></tr>
+            <tr><td><code>--region &lt;region&gt;</code></td><td></td><td>Region. Default: <code>$AWS_REGION</code>, then <code>us-east-1</code></td></tr>
+          </tbody>
+          <tbody>
+            <tr class="group"><th scope="rowgroup" colspan="3">Upload</th></tr>
+            <tr><td><code>--backup &lt;file*&gt;</code></td><td><code>-b</code></td><td>Upload files, directories, or globs. Repeatable. Also the default argument</td></tr>
+            <tr><td><code>--folder &lt;prefix&gt;</code></td><td><code>-f</code></td><td>Folder prefix in the bucket for upload, list, or delete</td></tr>
+            <tr><td><code>--zip [name.zip]</code></td><td><code>-z</code></td><td>Zip the files before upload</td></tr>
+            <tr><td><code>--exclude &lt;glob&gt;</code></td><td></td><td>Skip files that match. Repeatable</td></tr>
+            <tr><td><code>--replace</code></td><td><code>-r</code></td><td>Overwrite an object that already exists</td></tr>
+            <tr><td><code>--create</code></td><td><code>-c</code></td><td>Create the bucket if it does not exist</td></tr>
+            <tr><td><code>--stdin</code></td><td></td><td>Upload standard input. Needs <code>--name</code></td></tr>
+            <tr><td><code>--name &lt;filename&gt;</code></td><td></td><td>File name for <code>--stdin</code>, or a custom dump name for <code>--db</code></td></tr>
+            <tr><td><code>--encrypt</code></td><td></td><td>Encrypt on upload, decrypt on download, with <code>$BACKUP_ENCRYPTION_KEY</code></td></tr>
+          </tbody>
+          <tbody>
+            <tr class="group"><th scope="rowgroup" colspan="3">Object settings</th></tr>
+            <tr><td><code>--storage-class &lt;class&gt;</code></td><td></td><td>S3 storage class, for example <code>STANDARD_IA</code> or <code>GLACIER</code></td></tr>
+            <tr><td><code>--sse &lt;algorithm&gt;</code></td><td></td><td>Server-side encryption: <code>AES256</code> or <code>aws:kms</code></td></tr>
+            <tr><td><code>--kms-key-id &lt;id&gt;</code></td><td></td><td>KMS key ID for <code>--sse aws:kms</code></td></tr>
+            <tr><td><code>--acl &lt;acl&gt;</code></td><td></td><td>Canned ACL, for example <code>private</code></td></tr>
+            <tr><td><code>--expire &lt;duration&gt;</code></td><td></td><td>Set the object <code>Expires</code> header, for example <code>30d</code></td></tr>
+          </tbody>
+          <tbody>
+            <tr class="group"><th scope="rowgroup" colspan="3">Restore</th></tr>
+            <tr><td><code>--download &lt;key&gt;</code></td><td></td><td>Download one object by its key</td></tr>
+            <tr><td><code>--output &lt;path&gt;</code></td><td><code>-o</code></td><td>Local path for <code>--download</code></td></tr>
+          </tbody>
+          <tbody>
+            <tr class="group"><th scope="rowgroup" colspan="3">Databases</th></tr>
+            <tr><td><code>--db &lt;engine&gt;</code></td><td></td><td><code>postgres</code>, <code>mysql</code>, <code>mongodb</code>, or <code>sqlite</code></td></tr>
+            <tr><td><code>--db-url &lt;uri&gt;</code></td><td></td><td>Connection URI. Sets the engine from the scheme. Overrides <code>$DATABASE_URL</code></td></tr>
+            <tr><td><code>--db-format &lt;format&gt;</code></td><td></td><td>PostgreSQL format: <code>plain</code>, <code>custom</code>, or <code>tar</code></td></tr>
+            <tr><td><code>--mysql</code></td><td><code>-m</code></td><td>Same as <code>--db mysql</code></td></tr>
+          </tbody>
+          <tbody>
+            <tr class="group"><th scope="rowgroup" colspan="3">Pruning</th></tr>
+            <tr><td><code>--delete &lt;rule&gt;</code></td><td><code>-d</code></td><td>Delete files older than a duration: <code>folder=7d</code> or <code>7d</code>. Repeatable</td></tr>
+            <tr><td><code>--keep-last &lt;N&gt;</code></td><td></td><td>Keep the N newest files when deleting</td></tr>
+          </tbody>
+          <tbody>
+            <tr class="group"><th scope="rowgroup" colspan="3">Output and control</th></tr>
+            <tr><td><code>--list</code></td><td><code>-l</code></td><td>List objects, filtered by <code>-f</code></td></tr>
+            <tr><td><code>--dry-run</code></td><td></td><td>Show uploads and deletes without changing S3</td></tr>
+            <tr><td><code>--json</code></td><td></td><td>Print machine-readable JSON</td></tr>
+            <tr><td><code>--quiet</code></td><td><code>-q</code></td><td>Hide informational logs</td></tr>
+            <tr><td><code>--update</code></td><td><code>-u</code></td><td>Update the standalone binary to the latest release</td></tr>
+            <tr><td><code>--version</code></td><td><code>-v</code></td><td>Print the version</td></tr>
+            <tr><td><code>--help</code></td><td><code>-h</code></td><td>Print the usage guide</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="ref-title" id="env">Environment variables</h3>
+      <div class="table-wrap">
+        <table class="ref stack">
+          <caption class="visually-hidden">Environment variables</caption>
+          <thead><tr><th scope="col">Variable</th><th scope="col">Fallback</th><th scope="col">What it sets</th><th scope="col">Default</th></tr></thead>
+          <tbody>
+            <tr><td><code>AWS_ENDPOINT_URL</code></td><td><code>ENDPOINT</code></td><td>S3-compatible endpoint URL</td><td>AWS S3</td></tr>
+            <tr><td><code>AWS_ACCESS_KEY_ID</code></td><td><code>ACCESS_KEY</code></td><td>Access key ID</td><td></td></tr>
+            <tr><td><code>AWS_SECRET_ACCESS_KEY</code></td><td><code>SECRET_KEY</code></td><td>Secret access key</td><td></td></tr>
+            <tr><td><code>AWS_SESSION_TOKEN</code></td><td></td><td>Temporary STS session token</td><td></td></tr>
+            <tr><td><code>AWS_REGION</code></td><td><code>AWS_DEFAULT_REGION</code></td><td>Region, <code>auto</code> for Cloudflare R2</td><td><code>us-east-1</code></td></tr>
+            <tr><td><code>BUCKET</code></td><td></td><td>Default bucket</td><td></td></tr>
+            <tr><td><code>MAX_RETRIES</code></td><td></td><td>Retries on transient S3 errors</td><td><code>3</code></td></tr>
+            <tr><td><code>FORCE_PATH_STYLE</code></td><td></td><td>Path-style URLs</td><td><code>true</code></td></tr>
+            <tr><td><code>SSL_ENABLED</code></td><td></td><td>TLS. An <code>http://</code> endpoint turns it off</td><td><code>true</code></td></tr>
+            <tr><td><code>BACKUP_ENCRYPTION_KEY</code></td><td></td><td>Passphrase for <code>--encrypt</code></td><td></td></tr>
+            <tr><td><code>DATABASE_URL</code></td><td></td><td>Database URI, engine read from the scheme</td><td></td></tr>
+            <tr><td><code>PGHOST</code>, <code>PGPORT</code>, <code>PGUSER</code>, <code>PGPASSWORD</code>, <code>PGDATABASE</code>, <code>PGSSLMODE</code></td><td></td><td>PostgreSQL connection</td><td><code>localhost:5432</code></td></tr>
+            <tr><td><code>MYSQL_HOST</code>, <code>MYSQL_PORT</code>, <code>MYSQL_USER</code>, <code>MYSQL_PASSWORD</code>, <code>MYSQL_DATABASE</code></td><td></td><td>MySQL or MariaDB connection</td><td><code>localhost:3306</code></td></tr>
+            <tr><td><code>MONGODB_URI</code>, <code>MONGO_HOST</code>, <code>MONGO_PORT</code>, <code>MONGO_USER</code>, <code>MONGO_PASSWORD</code>, <code>MONGO_DATABASE</code>, <code>MONGO_AUTH_DB</code></td><td></td><td>MongoDB connection</td><td><code>localhost:27017</code></td></tr>
+            <tr><td><code>SQLITE_PATH</code></td><td></td><td>SQLite database file</td><td></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="exit">Exit code <code>0</code> means success. Exit code <code>1</code> means an error, such as an unknown flag or a failed S3 call.</p>
+    </div>
+  </section>
+
+  <section class="section" id="library" aria-labelledby="library-title">
+    <div class="container library">
+      <div class="section-head">
+        <h2 id="library-title">Or load it from Node.js</h2>
+        <p>The same engine ships as an ESM and CommonJS package with TypeScript types.</p>
+      </div>
+
+      <div class="library-grid">
+        <div class="code">
+<pre translate="no"><code>npm install @d0whc3r/node-s3</code></pre>
+        </div>
+        <div class="code code-lib">
+<pre translate="no"><code>import { S3Wrapper } from '@d0whc3r/node-s3';
+
+const s3 = new S3Wrapper({ bucket: 'my-backups', region: 'eu-central-1' });
+
+try {
+  await s3.uploadFiles('./data', 'daily', {
+    compress: 'data.zip',
+    encryptKey: process.env.BACKUP_ENCRYPTION_KEY
+  });
+  await s3.cleanOlder('30d', 'daily', undefined, { keepLast: 5 });
+} finally {
+  s3.destroy();
+}</code></pre>
+        </div>
+
+        <dl class="api">
+          <div><dt><code>uploadFile</code>, <code>uploadFiles</code></dt><dd>Upload paths or globs, with zip, exclude, and encryption options</dd></div>
+          <div><dt><code>uploadStream</code></dt><dd>Upload any readable stream</dd></div>
+          <div><dt><code>downloadFile</code></dt><dd>Download an object, with optional <code>decryptKey</code></dd></div>
+          <div><dt><code>getFiles</code></dt><dd>List objects under a prefix</dd></div>
+          <div><dt><code>cleanOlder</code></dt><dd>Delete by age, with <code>keepLast</code> and <code>dryRun</code></dd></div>
+          <div><dt><code>dumpDatabase</code></dt><dd>Dump a database to a stream or a temp file</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="container footer-inner">
+    <p class="footer-mark">node-s3</p>
+    <ul class="footer-links">
+      <li><a href="https://github.com/d0whc3r/node-s3">Source on GitHub</a></li>
+      <li><a href="https://www.npmjs.com/package/@d0whc3r/node-s3">Package on npm</a></li>
+      <li><a href="https://github.com/d0whc3r/node-s3/releases">Release binaries</a></li>
+      <li><a href="https://hub.docker.com/r/d0whc3r/s3">Images on Docker Hub</a></li>
+      <li><a href="https://github.com/d0whc3r/go-s3">go-s3, the Go version</a></li>
+    </ul>
+    <p class="footer-note">MIT License. Report security issues through <a href="https://github.com/d0whc3r/node-s3/security/advisories/new">a private advisory</a>.</p>
+  </div>
+</footer>
+
+<script src="site.js" defer></script>
+</body>
+</html>
