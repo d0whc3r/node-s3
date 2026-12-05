@@ -4,3 +4,9 @@ minimumReleaseAgeExclude:
   - '@vitest/mocker@5.1.2'
   - '@vitest/spy@5.1.2'
   - vitest@5.1.2
+
+# Security fixes for transitive dependencies that their parents pin to vulnerable ranges.
+overrides:
+  cross-spawn: '>=7.1.1 <8'
+  minimatch: '>=11.0.8 <12'
+  mysql2: '>=3.23.1 <4'
