@@ -41,7 +41,7 @@ RUN apt-get update && \
     else \
       echo "Unsupported architecture: $TARGETARCH" >&2; exit 1; \
     fi && \
-    curl -fsSL "$URL" -o /tmp/mongo-tools.tgz && \
+    curl --proto "=https" --tlsv1.2 -fsSL "$URL" -o /tmp/mongo-tools.tgz && \
     tar -xzf /tmp/mongo-tools.tgz --strip-components=2 -C /usr/local/bin --wildcards '*/bin/mongodump' && \
     chmod 0755 /usr/local/bin/mongodump && \
     rm -f /tmp/mongo-tools.tgz
