@@ -1,6 +1,6 @@
 FROM node:26-trixie-slim AS builder
 
-RUN npm install --ignore-scripts -g pnpm@12.16.1
+RUN npm install --ignore-scripts -g pnpm@12.30.1
 
 WORKDIR /app
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.json tsconfig.build.json vite.config.mts vite.cli.config.mts vite.sea.config.mts ./

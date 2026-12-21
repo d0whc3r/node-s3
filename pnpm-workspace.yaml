@@ -7,6 +7,6 @@ minimumReleaseAgeExclude:
 
 # Security fixes for transitive dependencies that their parents pin to vulnerable ranges.
 overrides:
-  cross-spawn: '>=7.1.1 <8'
+  cross-spawn: '>=7.1.1 <9'
   minimatch: '>=11.0.8 <12'
   mysql2: '>=3.23.1 <4'

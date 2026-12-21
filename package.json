@@ -75,8 +75,8 @@
     "semantic-release": "semantic-release"
   },
   "dependencies": {
-    "@aws-sdk/client-s3": "^3.1184.0",
-    "@aws-sdk/lib-storage": "^3.1184.0",
+    "@aws-sdk/client-s3": "^3.1194.0",
+    "@aws-sdk/lib-storage": "^3.1194.0",
     "archiver": "^8.0.0",
     "command-line-args": "^6.0.2",
     "command-line-usage": "^7.0.4",
@@ -87,36 +87,36 @@
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
-    "@semantic-release/changelog": "^7.0.0",
-    "@semantic-release/commit-analyzer": "^13.0.1",
-    "@semantic-release/git": "^11.0.1",
-    "@semantic-release/github": "^12.0.11",
-    "@semantic-release/npm": "^13.2.0",
-    "@semantic-release/release-notes-generator": "^14.1.1",
+    "@semantic-release/changelog": "^8.0.0",
+    "@semantic-release/commit-analyzer": "^14.0.0",
+    "@semantic-release/git": "^12.0.0",
+    "@semantic-release/github": "^13.0.0",
+    "@semantic-release/npm": "^14.0.0",
+    "@semantic-release/release-notes-generator": "^15.0.0",
     "@types/archiver": "^8.0.0",
     "@types/command-line-args": "^5.2.3",
     "@types/command-line-usage": "^5.0.4",
     "@types/mime-types": "^3.0.1",
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "@vitest/coverage-v8": "^5.1.2",
     "aws-sdk-client-mock": "^4.1.0",
     "husky": "^9.1.7",
-    "lint-staged": "^17.6.3",
-    "oxfmt": "^0.81.0",
-    "oxlint": "^1.96.0",
-    "semantic-release": "^26.0.1",
+    "lint-staged": "^17.7.0",
+    "oxfmt": "^0.83.0",
+    "oxlint": "^1.98.0",
+    "semantic-release": "^26.0.3",
     "typescript": "^7.0.2",
-    "vite": "^8.4.1",
+    "vite": "^8.4.4",
     "vitest": "^5.1.2"
   },
   "lint-staged": {
     "{src,cli,tests}/**/*.ts": [
-      "pnpm lint:fix",
-      "pnpm format"
+      "oxlint --fix",
+      "oxfmt --write"
     ]
   },
   "engines": {
     "node": ">=26.0.0"
   },
-  "packageManager": "pnpm@12.26.0"
+  "packageManager": "pnpm@12.30.1"
 }
